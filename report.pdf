@@ -1,0 +1,61 @@
+# Ridgeline Schools Weather Network
+## Network Health Report
+
+**Period covered:** 1 March – 11 April 2025  
+**Stations reviewed:** 8
+
+### Overall network condition
+
+I checked the weather readings from all eight stations along with the maintenance notes. During the review, I found 15 data-quality issues. Some readings are clearly incorrect, while others need attention but may still be genuine weather observations.
+
+Overall, the network data is still useful. However, a few readings and time periods cannot be trusted without further checking. I have kept the original data unchanged and identified the areas where data quality is affected.
+
+### What I found at each station
+
+**S01 – No major issue found**
+
+My checker did not identify any problems at this station. Its data can be used for the spring climate summary, subject to normal checks.
+
+**S02 – Pressure readings need checking**
+
+The maintenance notes say that the pressure board was replaced on 21 March, but it was not calibrated afterwards. This makes the pressure readings after the replacement uncertain. The other weather measurements are not affected by this particular issue.
+
+**S03 – A few incorrect temperature readings**
+
+I found four individual temperature readings with values of -40°C or 85°C. These look like sensor error values rather than actual temperatures. Only these readings are affected; the remaining temperature data can still be considered.
+
+**S04 – Rain gauge and radiation shield concerns**
+
+The maintenance notes mention debris blocking the rain gauge. This may have caused some rainfall to go unrecorded before it was cleaned. There is also a note about a possible change near the radiation shield, which could affect temperature readings. These observations have been kept with quality warnings.
+
+**S05 – Humidity readings**
+
+This station has 451 humidity readings above 100%, which are not physically valid. I also found 115 readings between 99% and 100%. These very high readings can occur in humid weather, so I have kept them rather than treating all high humidity values as errors.
+
+**S06 – Major timing and data-recording problems**
+
+This station has 36 duplicated timestamps involving 72 rows. The checker also found 36 missing expected observations near the end of the period. In addition, 439 GPS records were flagged because their time differed from the logger time by a reported six hours. The reason for this difference is not yet confirmed, so the timestamps should not be changed without further investigation.
+
+**S07 – Wind readings need verification**
+
+The maintenance notes record an anemometer replacement. The new sensor may respond differently from the old one. The wind readings have been kept for now, but the change should be checked before comparing readings across the replacement date.
+
+**S08 – Missing and repeated observations**
+
+This station has 214 missing expected observations between 16 and 18 March. It also has 144 duplicated timestamps on 5 April. These periods are not reliable for time-based analysis, although the unaffected periods may still be useful.
+
+### Technician visit priority
+
+Based on the issues found, S06 is the highest-priority station for a technician visit. Its duplicate timestamps and possible GPS/logger time difference make it difficult to know exactly when some observations were recorded.
+
+The first thing to check is whether the GPS and logger are both using UTC. The technician should also inspect the station clock, backup battery and time settings. The original records should be saved before making any changes.
+
+S08 is the next station that needs attention because of its missing and duplicated observations. However, its problems appear to be limited to particular periods.
+
+### Final network assessment
+
+The review shows that the problems are not the same at every station. S01 has no issues identified by the checker, while S03 and S05 have specific readings that can be identified and handled separately. S02, S04 and S07 have maintenance-related concerns. S06 and S08 have more serious problems with timestamps and missing observations.
+
+The network can still provide useful information for the spring climate summary. The important thing is to leave out clearly invalid readings, identify periods affected by recording problems, and be honest about measurements that still need verification.
+
+This report reflects the issues identified during the data-quality review. It does not assume that every reading without a flag is automatically correct.
