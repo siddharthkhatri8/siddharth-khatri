@@ -16,7 +16,6 @@ I feel S06 needs attention first because a clock problem can affect the timing o
 
 
 
-
 ## 2. Least certain call
 
 I would choose the S06 GPS time mismatch as my least certain decision.
@@ -37,7 +36,6 @@ I stopped the AI and explained that I did not want hardcoding. I asked it to mak
 I would make the checker faster and able to process all 500 stations automatically. I would also add priority levels to the flags, so the most serious problems appear first. This would help the team focus on the issues that need attention.
 I would remove rules that create too many unnecessary warnings. For example, high humidity does not always mean the sensor is faulty. I would also avoid creating repeated flags for the same problem.
 I would not allow the system to change weather readings or timestamps on its own. I would also not let it decide whether a sensor needs replacement. These decisions need proper checking and sometimes a technician's visit.
-
 
 
 ## 5. By hand: solar-noon estimate for S04 on 20 March 2025
