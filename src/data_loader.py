@@ -1,219 +1,70 @@
-
-from pathlib import Path
 from dataclasses import dataclass
-from typing import Dict
-
+from pathlib import Path
+from typing import Dict, List
 import pandas as pd
 
-
-WEATHER_COLUMNS = {
-    "timestamp_utc",
-    "temp_c",
-    "rh_pct",
-    "pressure_hpa",
-    "wind_kmh",
-    "wind_dir_deg",
-    "rain_mm",
-    "ghi_wm2",
-}
-
-STATION_COLUMNS = {
-    "station_id",
-    "name",
-    "lat",
-    "lon",
-    "elevation_m",
-    "installed",
-    "logger_interval_min",
-}
-
+WEATHER_COLUMNS = [
+    'timestamp_utc', 'temp_c', 'rh_pct', 'pressure_hpa',
+    'wind_kmh', 'wind_dir_deg', 'rain_mm', 'ghi_wm2'
+]
+STATION_COLUMNS = [
+    'station_id', 'name', 'lat', 'lon', 'elevation_m',
+    'installed', 'logger_interval_min'
+]
 
 @dataclass
-class WeatherDataPack:
-    """Container for all files belonging to a weather data pack."""
-
+class DataPack:
     root: Path
     stations: pd.DataFrame
     weather: Dict[str, pd.DataFrame]
-    gps: Dict[str, list]
-    maintenance_notes: str
+    gps: Dict[str, List[str]]
+    maintenance: str
 
 
-def load_data_pack(data_dir: str) -> WeatherDataPack:
-    """
-    Load and validate the structure of a weather station data pack.
-
-    Parameters
-    ----------
-    data_dir : str
-        Path to the extracted data pack directory.
-
-    Returns
-    -------
-    WeatherDataPack
-        Structured collection of metadata, weather data,
-        GPS records and maintenance notes.
-    """
-
+def load_data_pack(data_dir: str) -> DataPack:
     root = Path(data_dir).expanduser().resolve()
-
-    if not root.exists():
-        raise FileNotFoundError(
-            f"Data directory does not exist: {root}"
-        )
-
     if not root.is_dir():
-        raise NotADirectoryError(
-            f"Expected a directory, received: {root}"
-        )
+        raise NotADirectoryError(f'Data pack directory not found: {root}')
 
-    
-    # Load station metadata
-    stations_file = root / "stations.csv"
+    station_path = root / 'stations.csv'
+    maintenance_path = root / 'maintenance_log.md'
+    if not station_path.is_file():
+        raise FileNotFoundError(f'Missing required file: {station_path.name}')
+    if not maintenance_path.is_file():
+        raise FileNotFoundError(f'Missing required file: {maintenance_path.name}')
+    if not (root / 'data').is_dir() or not (root / 'gps').is_dir():
+        raise FileNotFoundError('Expected data/ and gps/ directories in data pack')
 
-    if not stations_file.exists():
-        raise FileNotFoundError(
-            "Required file missing: stations.csv"
-        )
-
-    stations = pd.read_csv(stations_file)
-
-    missing_columns = STATION_COLUMNS - set(stations.columns)
-
-    if missing_columns:
-        raise ValueError(
-            f"Missing station metadata columns: "
-            f"{sorted(missing_columns)}"
-        )
-
-    if stations["station_id"].isna().any():
-        raise ValueError("Station metadata contains empty station IDs.")
-
-    if stations["station_id"].duplicated().any():
-        raise ValueError("Duplicate station IDs in stations.csv.")
-
-    station_ids = set(stations["station_id"].astype(str))
-
-    
-    # 2. Discover and load weather CSV files
-    
-    weather_dir = root / "data"
-
-    if not weather_dir.is_dir():
-        raise FileNotFoundError(
-            "Required directory missing: data/"
-        )
-
-    weather_files = sorted(weather_dir.glob("*.csv"))
-
-    if not weather_files:
-        raise FileNotFoundError(
-            "No weather CSV files found in data/"
-        )
+    stations = pd.read_csv(station_path, dtype={'station_id': str})
+    missing = sorted(set(STATION_COLUMNS) - set(stations.columns))
+    if missing:
+        raise ValueError(f'stations.csv missing required columns: {missing}')
+    if stations.station_id.isna().any() or stations.station_id.duplicated().any():
+        raise ValueError('stations.csv must contain unique, non-empty station_id values')
+    ids = set(stations.station_id.astype(str))
 
     weather = {}
-
-    for file_path in weather_files:
-
-        station_id = file_path.stem
-
-        if station_id not in station_ids:
-            raise ValueError(
-                f"Weather file {file_path.name} has no "
-                f"matching station metadata."
-            )
-
-        if station_id in weather:
-            raise ValueError(
-                f"Duplicate weather file for {station_id}"
-            )
-
-        df = pd.read_csv(file_path)
-
-        missing = WEATHER_COLUMNS - set(df.columns)
-
+    for path in sorted((root / 'data').glob('*.csv')):
+        sid = path.stem
+        if sid not in ids:
+            raise ValueError(f'Weather file {path.name} has no matching station metadata')
+        frame = pd.read_csv(path)
+        missing = sorted(set(WEATHER_COLUMNS) - set(frame.columns))
         if missing:
-            raise ValueError(
-                f"{file_path.name} is missing columns: "
-                f"{sorted(missing)}"
-            )
-
-        weather[station_id] = df
-
- 
-    # 3. Check for missing weather files
-    missing_weather = station_ids - set(weather)
-
-    if missing_weather:
-        raise FileNotFoundError(
-            f"Weather files missing for stations: "
-            f"{sorted(missing_weather)}"
-        )
-
-  
-    # 4. Load GPS logs
-    gps_dir = root / "gps"
-
-    if not gps_dir.is_dir():
-        raise FileNotFoundError(
-            "Required directory missing: gps/"
-        )
+            raise ValueError(f'{path.name} missing required columns: {missing}')
+        frame = frame.copy()
+        frame['timestamp_utc'] = pd.to_datetime(frame.timestamp_utc, errors='coerce')
+        weather[sid] = frame
+    if set(weather) != ids:
+        raise FileNotFoundError(f'Weather files missing for stations: {sorted(ids-set(weather))}')
 
     gps = {}
+    for path in sorted((root / 'gps').glob('*.nmea')):
+        sid = path.stem
+        if sid not in ids:
+            raise ValueError(f'GPS file {path.name} has no matching station metadata')
+        gps[sid] = [line.strip() for line in path.read_text(encoding='utf-8', errors='replace').splitlines() if line.strip()]
+    if set(gps) != ids:
+        raise FileNotFoundError(f'GPS logs missing for stations: {sorted(ids-set(gps))}')
 
-    for file_path in sorted(gps_dir.glob("*.nmea")):
-
-        station_id = file_path.stem
-
-        if station_id not in station_ids:
-            raise ValueError(
-                f"GPS file {file_path.name} has no "
-                f"matching station metadata."
-            )
-
-        if station_id in gps:
-            raise ValueError(
-                f"Duplicate GPS file for {station_id}"
-            )
-
-        with file_path.open(
-            "r", encoding="utf-8", errors="replace"
-        ) as file:
-            gps[station_id] = [
-                line.strip()
-                for line in file
-                if line.strip()
-            ]
-
-    missing_gps = station_ids - set(gps)
-
-    if missing_gps:
-        raise FileNotFoundError(
-            f"GPS logs missing for stations: "
-            f"{sorted(missing_gps)}"
-        )
-
- 
-    # 5. Load maintenance notes
-
-    maintenance_file = root / "maintenance_log.md"
-
-    if not maintenance_file.exists():
-        raise FileNotFoundError(
-            "Required file missing: maintenance_log.md"
-        )
-
-    maintenance_notes = maintenance_file.read_text(
-        encoding="utf-8"
-    )
-
-   
-    # 6. Return structured data
-    
-    return WeatherDataPack(
-        root=root,
-        stations=stations,
-        weather=weather,
-        gps=gps,
-        maintenance_notes=maintenance_notes,
-    )
+    return DataPack(root, stations, weather, gps, maintenance_path.read_text(encoding='utf-8', errors='replace'))

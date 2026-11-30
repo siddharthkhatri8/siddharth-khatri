@@ -1,0 +1,16 @@
+station_id,channel,start_utc,end_utc,issue,action,note
+S02,pressure_hpa,2025-03-21 11:00,2025-04-11 23:50,Uncalibrated pressure sensor/board maintenance,exclude,Maintenance notes record a pressure sensor/board replacement or swap without documented calibration; quarantine post-change pressure until checked against a reference.
+S03,temp_c,2025-03-05 14:20,2025-03-05 14:20,Temperature sentinel value,exclude,"1 exact -40/85 C value(s), isolated from adjacent readings; likely logger/sensor sentinel rather than atmospheric temperature."
+S03,temp_c,2025-03-12 03:40,2025-03-12 03:40,Temperature sentinel value,exclude,"1 exact -40/85 C value(s), isolated from adjacent readings; likely logger/sensor sentinel rather than atmospheric temperature."
+S03,temp_c,2025-04-02 22:10,2025-04-02 22:10,Temperature sentinel value,exclude,"1 exact -40/85 C value(s), isolated from adjacent readings; likely logger/sensor sentinel rather than atmospheric temperature."
+S03,temp_c,2025-04-08 09:50,2025-04-08 09:50,Temperature sentinel value,exclude,"1 exact -40/85 C value(s), isolated from adjacent readings; likely logger/sensor sentinel rather than atmospheric temperature."
+S04,rain_mm,2025-03-01 00:00,2025-04-02 10:00,Rain-gauge obstruction noted,keep,Maintenance notes report debris or obstruction in the rain gauge. Rainfall may have been under-caught before cleaning; retain with a quality caveat.
+S04,temp_c,2025-03-15 00:00,2025-04-11 23:50,Possible temperature exposure change,keep,Maintenance notes describe a change near the radiation shield. No automatic correction is justified; retain readings and inspect shield exposure.
+S05,rh_pct,2025-03-06 13:50,2025-04-04 11:40,Prolonged near-saturation humidity,keep,"566 readings are >=99% RH. Saturation can be meteorological; retain values <=100%, but inspect for sensor sticking or condensation."
+S05,rh_pct,2025-03-07 12:10,2025-03-11 00:00,Physically invalid measurement,exclude,451 value(s) fall outside the broad physical range 0 to 100; only affected channel readings are excluded.
+S06,all,2025-03-24 10:10,2025-03-24 16:00,Duplicate logger timestamps,exclude,36 timestamps occur more than once (72 rows involved); conflicting duplicate records cannot be uniquely ordered.
+S06,metadata,2025-03-24 11:00,2025-04-11 17:00,GPS time disagrees with logger time,exclude,439 RMC records differ by >=5 minutes; observed offsets include [6.0] hours. Resolve logger/GPS time basis before time-aligned analysis.
+S06,all,2025-04-11 18:00,2025-04-11 23:50,Missing observation interval,exclude,36 expected timestamps are absent from this station file.
+S07,wind_kmh,2025-03-26 00:00,2025-04-11 23:50,Anemometer replacement; possible response shift,keep,"A replacement anemometer is recorded in the maintenance notes. Preserve readings provisionally, but compare pre/post periods with a calibrated reference."
+S08,all,2025-03-16 14:00,2025-03-18 01:30,Missing observation interval,exclude,214 expected timestamps are absent from this station file.
+S08,all,2025-04-05 00:00,2025-04-05 23:50,Duplicate logger timestamps,exclude,144 timestamps occur more than once (288 rows involved); conflicting duplicate records cannot be uniquely ordered.
